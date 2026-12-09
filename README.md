@@ -41,3 +41,13 @@ For a given prefix, the program prints the optimal value, the subset of items (1
 - (1c) Space-efficient dynamic programming (memoized recursion backed by a hash table with separate chaining)
 - (2a) Greedy approach using merge-sort by value/weight ratio
 - (2b) Greedy approach using a max-heap built bottom-up
+
+
+
+
+## Running Web approach
+
+
+```
+python web/server.py
+```

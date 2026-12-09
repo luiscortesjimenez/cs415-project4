@@ -10,7 +10,7 @@
 ## Usage
 
 ```
-python main.py <prefix> [--k K] [--hash {vanilla,bit}]
+python main.py <prefix> [--k (K)] [--hash (vanilla,bit)]
 ```
 
 - prefix: integer prefix of the test data file ( for example '7' reads 'KnapsackTestData/p07_c.txt', 'p07_w.txt', 'p07_v.txt' and '10' reads 'p10_*.txt').
@@ -36,17 +36,14 @@ python3 main.py 1
 
 For a given prefix the program prints the optimal value, the subset of items that achieve it and the total number of basic operations for each of the five approaches which are:
 
-- (1a) Traditional dynamic programming (full '(n+1) x (W+1)' table)
-- (1b) Memory function dynamic programming (recursive, memoized 2D table)
-- (1c) Space efficient dynamic programming (memoized recursion backed by a hash table with separate chaining)
+- (1a) Traditional dynamic programming (full (n+1) x (W+1) table)
+- (1b) Memory function dynamic programming (recursive 2D table that is cached)
+- (1c) Space efficient dynamic programming (cached recursion with a hash table with separate chaining)
 - (2a) Greedy approach using merge sort by value/weight ratio
 - (2b) Greedy approach using a max heap built bottom up
 
 
-
-
 ## Running Web App
-
 
 ```
 python web/server.py

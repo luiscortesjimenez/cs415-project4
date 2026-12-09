@@ -2,8 +2,7 @@ import os
 
 
 def _format_prefix(prefix: int) -> str:
-    # Per instructions: prefix 10 should read p10*.txt not p010*.txt
-    # So we zero-pad to width 2 when prefix < 10 and leave as-is otherwise
+    # pad w zeros to width 2 when prefix < 10 and leave it
     if prefix < 10:
         return f"p0{prefix}"
     return f"p{prefix}"

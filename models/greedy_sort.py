@@ -22,42 +22,42 @@ def solve(capacity: int, values: list[int], weights: list[int]) -> tuple[int, li
         merged: list[tuple[float, int, int, int]] = []
         i = j = 0
         while i < len(left) and j < len(right):
-            total_ops += 1  # Comparing the ratios of two items counts as one operation
-            # Sort in decreasing order of ratio so the greedy scan can walk left-to-right
+            total_ops += 1  # Comparing the ratios of two items counts as one op
+            # Sort in decreasing order of ratio so the greedy scan can walk left to right
             if left[i][0] >= right[j][0]:
                 merged.append(left[i])
-                total_ops += 1  # Writing to the merged array counts as one operation
+                total_ops += 1  # Writing to the merged array counts as one op
                 i += 1
             else:
                 merged.append(right[j])
-                total_ops += 1  # Writing to the merged array counts as one operation
+                total_ops += 1  # Writing to the merged array counts as one op
                 j += 1
 
         while i < len(left):
             merged.append(left[i])
-            total_ops += 1  # Writing to the merged array counts as one operation
+            total_ops += 1  # Writing to the merged array counts as one op
             i += 1
         while j < len(right):
             merged.append(right[j])
-            total_ops += 1  # Writing to the merged array counts as one operation
+            total_ops += 1  # Writing to the merged array counts as one op
             j += 1
 
         return merged
 
     sorted_items = merge_sort(items)
 
-    # Greedy scan: take items in decreasing ratio until the next one would overflow
+    # Take items in decreasing ratio order until the next would overflow
     best_value = 0
     remaining_capacity = capacity
     subset: list[int] = []
 
     for _, original_index, value, weight in sorted_items:
-        total_ops += 1  # Comparing weight to remaining capacity counts as one operation
+        total_ops += 1  # comparing weight to remaining capacity counts as one op
         if weight > remaining_capacity:
-            break  # Per instructions: stop at the first item that would overflow
+            break  # Stop at the first item that would overflow
         subset.append(original_index)
         best_value += value
         remaining_capacity -= weight
-        total_ops += 1  # Updating the running total value counts as one operation
+        total_ops += 1  # Updating the running total value counts as one op
 
     return best_value, subset, total_ops

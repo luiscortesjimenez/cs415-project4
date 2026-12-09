@@ -1,5 +1,5 @@
 class MaxHeap:
-    """Array-backed max-heap keyed on value/weight ratio.
+    """Array backed max heap keyed on value/weight ratio.
 
     Each entry is a (ratio, original_index_1_based, value, weight) tuple.
     """
@@ -16,18 +16,18 @@ class MaxHeap:
             largest = i
 
             if left < n:
-                self.ops += 1  # Comparing the left child's ratio with the current node's counts as one operation
+                self.ops += 1  # Comparing the left child's ratio w/ the current node's counts as one op
                 if self.data[left][0] > self.data[largest][0]:
                     largest = left
             if right < n:
-                self.ops += 1  # Comparing the right child's ratio with the current largest's counts as one operation
+                self.ops += 1  # Comparing the right child's ratio w/ the current largest counts as one op
                 if self.data[right][0] > self.data[largest][0]:
                     largest = right
 
             if largest == i:
                 break
 
-            # Swap counts as two writes (one for each endpoint of the swap)
+            # A swap counts as two writes
             self.data[i], self.data[largest] = self.data[largest], self.data[i]
             self.ops += 2
             i = largest
@@ -35,7 +35,7 @@ class MaxHeap:
     def build(self, items: list[tuple[float, int, int, int]]) -> None:
         """Bottom-up Theta(n) heap construction."""
         self.data = list(items)
-        self.ops += len(items)  # Copying each item into the heap array counts as one operation per item
+        self.ops += len(items)  # Copying each item into the heap array is one op per item
         for i in range(len(self.data) // 2 - 1, -1, -1):
             self._sift_down(i)
 
@@ -48,10 +48,10 @@ class MaxHeap:
     def delete_max(self) -> tuple[float, int, int, int]:
         top = self.data[0]
         last = self.data.pop()
-        self.ops += 1  # Removing the last element counts as one operation
+        self.ops += 1  # Removing the last element counts as one op
         if self.data:
             self.data[0] = last
-            self.ops += 1  # Moving the last element to the root counts as one operation
+            self.ops += 1  # Moving the last element to the root counts as one op
             self._sift_down(0)
         return top
 
@@ -74,13 +74,13 @@ def solve(capacity: int, values: list[int], weights: list[int]) -> tuple[int, li
 
     while not heap.is_empty():
         _, original_index, value, weight = heap.delete_max()
-        total_ops += 1  # Comparing the popped item's weight to remaining capacity counts as one operation
+        total_ops += 1  # Comparing the popped item's weight to remaining capacity counts as one op
         if weight > remaining_capacity:
-            break  # Per instructions: stop at the first item that would overflow
+            break  # Stop at the first item that would overflow
         subset.append(original_index)
         best_value += value
         remaining_capacity -= weight
-        total_ops += 1  # Updating the running total value counts as one operation
+        total_ops += 1  # Updating the running total value also count as one op
 
     total_ops += heap.ops
     return best_value, subset, total_ops

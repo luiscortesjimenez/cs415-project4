@@ -2,7 +2,7 @@
 
 ## Group Members
 - Luis Cortes
-- Ryan
+- Ryan Brogan
 
 ## Requirements
 - Python >= 3.10
@@ -13,9 +13,9 @@
 python main.py <prefix> [--k K] [--hash {vanilla,bit}]
 ```
 
-- `prefix`: integer prefix of the test data file (e.g. `7` reads `KnapsackTestData/p07_c.txt`, `p07_w.txt`, `p07_v.txt`; `10` reads `p10_*.txt`).
-- `--k`: optional override for the number of hash-table buckets used in Task 1c. Default is `max(n, (n * W) // 10)`.
-- `--hash`: optional choice of hash function for Task 1c. `vanilla` (default) uses `h(i, j) = ((i - 1) * W + j) mod k`. `bit` uses the bit-concatenation hash described in the instructions.
+- prefix: integer prefix of the test data file ( for example '7' reads 'KnapsackTestData/p07_c.txt', 'p07_w.txt', 'p07_v.txt' and '10' reads 'p10_*.txt').
+- --k: optional override for the number of hash table buckets used in Task 1c. The default is 'max(n, (n * W) // 10)'.
+- --hash: optional choice of hash function for Task 1c. 'vanilla' is the default ad uses 'h(i, j) = ((i - 1) * W + j) mod k'. 'bit' uses the bit hash from the project instructions.
 
 Examples:
 
@@ -34,13 +34,13 @@ python3 main.py 1
 
 ## Output
 
-For a given prefix, the program prints the optimal value, the subset of items (1-indexed) that achieve it, and the total number of basic operations for each of the five approaches:
+For a given prefix the program prints the optimal value, the subset of items that achieve it and the total number of basic operations for each of the five approaches which are:
 
-- (1a) Traditional dynamic programming (full `(n+1) x (W+1)` table)
-- (1b) Memory-function dynamic programming (recursive, memoized 2D table)
-- (1c) Space-efficient dynamic programming (memoized recursion backed by a hash table with separate chaining)
-- (2a) Greedy approach using merge-sort by value/weight ratio
-- (2b) Greedy approach using a max-heap built bottom-up
+- (1a) Traditional dynamic programming (full '(n+1) x (W+1)' table)
+- (1b) Memory function dynamic programming (recursive, memoized 2D table)
+- (1c) Space efficient dynamic programming (memoized recursion backed by a hash table with separate chaining)
+- (2a) Greedy approach using merge sort by value/weight ratio
+- (2b) Greedy approach using a max heap built bottom up
 
 
 

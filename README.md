@@ -45,7 +45,7 @@ For a given prefix, the program prints the optimal value, the subset of items (1
 
 
 
-## Running Web approach
+## Running Web App
 
 
 ```

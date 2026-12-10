@@ -48,3 +48,8 @@ For a given prefix the program prints the optimal value, the subset of items tha
 ```
 python flight_movies/server.py
 ```
+
+## AI Use:
+- PDF attached for review, mainly covering conceptual concepts as well as some trouble shooting and brainstorming
+- AI was used to help us build the graph/chart
+- AI was also used to help trouble shoot the bit hash

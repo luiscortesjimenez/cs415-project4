@@ -5,6 +5,11 @@ let version = 0;
 let busy = false;
 const genreWeights = new Map();
 const typeName = type => ({movie: 'Feature film', short: 'Short film', tvSeries: 'TV series', tvMiniSeries: 'TV miniseries', tvMovie: 'TV movie', tvEpisode: 'TV episode', tvSpecial: 'TV special', video: 'Video', videoGame: 'Video game', tvShort: 'TV short', unknown: 'Unknown type'}[type] || 'Other title');
+const formatBytes = bytes => {
+  if (bytes < 1000) return `${bytes} B`;
+  if (bytes < 1000000) return `${(bytes / 1000).toFixed(2)} KB`;
+  return `${(bytes / 1000000).toFixed(2)} MB`;
+};
 const duration = minutes => {
   const h = Math.floor(minutes / 60), m = minutes % 60;
   return h ? `${h}h${m ? ` ${m}m` : ''}` : `${m}m`;
@@ -42,9 +47,16 @@ function renderWeights() {
 }
 form.addEventListener('input', event => {
   clearResult();
+  if (event.target.id === 'approach') updateApproachNote();
   if (event.target.name === 'genre') renderWeights();
   if (event.target.id === 'minimum-length') $('minimum-length-value').value = Number(event.target.value) === 0 ? 'No minimum' : `${event.target.value} min`;
   if (event.target.id === 'popularity') $('popularity-value').value = Number(event.target.value).toFixed(2);
+});
+function updateApproachNote() {
+  $('approach-note').textContent = $('approach').value.startsWith('greedy') ? 'Approximate: may miss the optimal lineup. Stops at the first title that would overflow.' : 'Finds the optimal combined value.';
+}
+form.addEventListener('change', event => {
+  if (event.target.id === 'approach') { clearResult(); updateApproachNote(); }
 });
 async function loadCatalog() {
   try {
@@ -75,6 +87,7 @@ form.addEventListener('submit', async event => {
   const minutes = Number($('hours').value) * 60 + Number($('minutes').value);
   const genres = Array.from(form.querySelectorAll('input[name="genre"]:checked'), el => el.value);
   const selectedWeights = Object.fromEntries(genres.map(g => [g, genreWeights.get(g) ?? 1]));
+  const approach = $('approach').value;
   const preferMovies = $('prefer-movies').checked;
   const minimumMinutes = Number($('minimum-length').value);
   const popularityWeight = Number($('popularity').value);
@@ -91,12 +104,16 @@ form.addEventListener('submit', async event => {
   try {
     const response = await fetch('/api/solve', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({minutes, genres, genreWeights: selectedWeights, preferMovies, popularityWeight, minimumMinutes})
+      body: JSON.stringify({minutes, genres, genreWeights: selectedWeights, preferMovies, popularityWeight, minimumMinutes, approach})
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Could not plan this flight.');
     if (requestVersion !== version) return;
     $('empty').hidden = true; $('output').hidden = false;
+    $('used-approach').textContent = `${result.solverLabel} · ${result.exact ? 'Exact' : 'Approximate'}`;
+    $('solve-runtime').textContent = result.seconds < 1 ? `${(result.seconds * 1000).toFixed(3)} ms` : `${result.seconds.toFixed(3)} s`;
+    $('solve-memory').textContent = formatBytes(result.peakMemoryBytes);
+    $('solve-memory').title = `${result.peakMemoryBytes.toLocaleString()} bytes. ${result.memoryMeasurement}`;
     $('movie-count').textContent = result.movies.length;
     $('watch-time').textContent = duration(result.minutes);
     $('time-left').textContent = duration(result.remaining);
@@ -115,7 +132,7 @@ form.addEventListener('submit', async event => {
       segment.style.width = `${100 * movie.minutes / result.capacity}%`;
       $('timeline').append(segment);
     });
-    $('solver-note').textContent = `Optimal total value: ${result.value.toFixed(3)} · Exact Project 4 solver · ${result.eligible.toLocaleString()} fitting movies considered · ${result.seconds.toFixed(2)}s`;
+    $('solver-note').textContent = `${result.exact ? 'Optimal total value' : 'Greedy total value'}: ${result.value.toFixed(3)} · ${result.eligible.toLocaleString()} fitting titles · ${result.candidates.toLocaleString()} solver items · Runtime excludes preparation and network time. Memory is peak Python allocations in a separate run; existing inputs and catalog excluded.`;
     $('state').textContent = result.movies.length ? 'CLEARED FOR TAKEOFF' : 'MORE TIME NEEDED';
     $('status').textContent = `${result.movies.length} movies selected, ${duration(result.minutes)} watching time, ${duration(result.remaining)} left over.`;
   } catch (error) {

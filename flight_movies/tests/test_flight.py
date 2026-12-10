@@ -25,7 +25,7 @@ class FlightTests(unittest.TestCase):
         c = {'genres': ['Action'], 'movies': [movie(1, 90, [900]), movie(2, 60, [700]), movie(3, 60, [700])]}
         with patch.object(app.SOLVER, 'solve', wraps=app.SOLVER.solve) as solver:
             r = app.solve_trip(c, {'minutes': 120, 'genres': ['Action']})
-        solver.assert_called_once()
+        self.assertEqual(solver.call_count, 2)
         self.assertEqual({m['id'] for m in r['movies']}, {2, 3})
         self.assertEqual((r['value'], r['remaining']), (1.4, 0))
         self.assertEqual(Path(app.SOLVER.__file__).resolve(), ROOT.parent / 'models' / 'dp_traditional.py')

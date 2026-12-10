@@ -24,7 +24,7 @@ parser.add_argument(
 parser.add_argument(
     "--hash",
     dest="hash_name",
-    choices=["vanilla", "bit"],
+    choices=["vanilla", "bit", "improved"],
     default="vanilla",
     help="Hash function for Task 1c. Default is the vanilla one described in the instructions.",
 )

@@ -70,6 +70,10 @@ def make_bit_concat_hash(W: int, n: int):
     return _hash
 
 
+def mixed_hash(i, j, k):
+    return ((i * 73856093) ^ (j * 19349663)) % k
+
+
 def default_k(n: int, W: int) -> int:
     """Default bucket count: scales w input, kept smaller than nW."""
     return max(n, (n * W) // 10)
@@ -94,6 +98,8 @@ def solve(
         hash_fn = make_vanilla_hash(W, n)
     elif hash_name == "bit":
         hash_fn = make_bit_concat_hash(W, n)
+    elif hash_name == "improved":
+        hash_fn = mixed_hash
     else:
         raise ValueError(f"Unknown hash function: {hash_name}")
 

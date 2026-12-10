@@ -2,6 +2,8 @@
 import argparse
 import importlib.util
 import json
+import gc
+import tracemalloc
 from decimal import Decimal, InvalidOperation
 from math import log1p
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -9,9 +11,19 @@ from pathlib import Path
 from time import perf_counter
 
 ROOT = Path(__file__).resolve().parent
-spec = importlib.util.spec_from_file_location('project4_dp', ROOT.parent / 'models' / 'dp_traditional.py')
-SOLVER = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(SOLVER)
+SOLVERS = {}
+for name, label, exact in [
+    ('dp_traditional', 'Traditional DP', True),
+    ('dp_memory', 'Memory-function DP', True),
+    ('dp_hash', 'Hash-table DP', True),
+    ('greedy_sort', 'Greedy (merge sort)', False),
+    ('greedy_heap', 'Greedy (max heap)', False),
+]:
+    spec = importlib.util.spec_from_file_location('flight_' + name, ROOT.parent / 'models' / (name + '.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    SOLVERS[name] = {'module': module, 'label': label, 'exact': exact}
+SOLVER = SOLVERS['dp_traditional']['module']
 
 
 def scalar(value, label):
@@ -29,6 +41,10 @@ def scalar(value, label):
 def solve_trip(catalog, payload):
     if not isinstance(payload, dict):
         raise ValueError('Enter a flight length and choose genres.')
+    approach = payload.get('approach', 'dp_traditional')
+    if type(approach) is not str or approach not in SOLVERS:
+        raise ValueError('Choose one of the listed solver approaches.')
+    solver = SOLVERS[approach]
     capacity, genres = payload.get('minutes'), payload.get('genres')
     if type(capacity) is not int or not 1 <= capacity <= 1440:
         raise ValueError('Flight length must be a whole number from 1 to 1,440 minutes.')
@@ -70,11 +86,22 @@ def solve_trip(catalog, payload):
         movies.sort(key=lambda pair: (-pair[0], pair[1]['id']))
         # Exact pruning: no solution can fit more than capacity//duration
         # items of this duration, so lower-value extras cannot improve it.
-        candidates.extend(movies[:capacity // duration])
+        candidates.extend(movies[:capacity // duration] if solver['exact'] else movies)
+    values = [v for v, _ in candidates]
+    runtimes = [m['minutes'] for _, m in candidates]
     started = perf_counter()
-    optimum, subset, operations = SOLVER.solve(capacity,
-        [v for v, _ in candidates], [m['minutes'] for _, m in candidates])
+    report = solver['module'].solve(capacity, values, runtimes)
     elapsed = perf_counter() - started
+    # Profile a separate run so allocation tracking does not inflate runtime.
+    # Existing inputs/catalog were allocated before tracking and are excluded.
+    gc.collect()
+    tracemalloc.start()
+    try:
+        solver['module'].solve(capacity, values, runtimes)
+        _, peak_memory_bytes = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    optimum, subset, operations = report[:3]
     selected = []
     for index in subset:  # Project solver returns ONE-based indices.
         value, movie = candidates[index - 1]
@@ -87,8 +114,11 @@ def solve_trip(catalog, payload):
     used = sum(m['minutes'] for m in selected)
     return {'movies': selected, 'minutes': used, 'remaining': capacity - used,
         'capacity': capacity, 'value': optimum / scale,
-        'solver': 'models.dp_traditional.solve', 'operations': operations,
-        'seconds': round(elapsed, 4), 'candidates': len(candidates),
+        'solver': f'models.{approach}.solve', 'approach': approach,
+        'solverLabel': solver['label'], 'exact': solver['exact'], 'operations': operations,
+        'seconds': elapsed, 'peakMemoryBytes': peak_memory_bytes,
+        'memoryMeasurement': 'Peak Python allocations during a separate solver run; excludes existing inputs and catalog.',
+        'candidates': len(candidates),
         'eligible': sum(len(b) for b in buckets.values()),
         'preferMovies': prefer_movies, 'popularityWeight': popularity_weight / 100,
         'minimumMinutes': minimum_minutes}

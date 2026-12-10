@@ -1,0 +1,29 @@
+{
+  "runtimeDataset": "https://www.kaggle.com/datasets/rounakbanik/the-movies-dataset",
+  "downloaded": "2026-12-09",
+  "files": [
+    {
+      "file": "movies_metadata.csv",
+      "url": "https://huggingface.co/datasets/gaygaaa/THEMOVIEDATASET/resolve/main/movies_metadata.csv",
+      "bytes": 34445126,
+      "sha256": "37ec322786b136a24604564e55160be75f8937546f11cb1a990076971fa895fd"
+    },
+    {
+      "file": "links.csv",
+      "url": "https://huggingface.co/datasets/gaygaaa/THEMOVIEDATASET/resolve/main/links.csv",
+      "bytes": 943263,
+      "sha256": "6e1a89cd7e87128191785629c2ee8b08fd4abdb2e56609088b87608e7a4fb31e"
+    }
+  ],
+  "titleTypes": {
+    "url": "https://datasets.imdbws.com/title.basics.tsv.gz",
+    "documentation": "https://developer.imdb.com/non-commercial-datasets/",
+    "file": "title_types.json",
+    "sha256": "4dba6ba28ef9b1abc05724903832ca47f8baadc696618659c2375f97653449c7"
+  },
+  "popularity": {
+    "source": "Local Tag Genome movies.dat MoviePopularity (rating count)",
+    "snapshot": "2014",
+    "letterboxd": false
+  }
+}

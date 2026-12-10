@@ -46,5 +46,5 @@ For a given prefix the program prints the optimal value, the subset of items tha
 ## Running Web App
 
 ```
-python web/server.py
+python flight_movies/server.py
 ```

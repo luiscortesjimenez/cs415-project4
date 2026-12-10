@@ -53,4 +53,6 @@ python flight_movies/server.py
 - PDF attached for review, mainly covering conceptual concepts as well as some trouble shooting and brainstorming
 - AI was used to help us build the graph/chart
 - AI was also used to help trouble shoot the bit hash
-- AI was used to make the web app
+- AI was used to make the web app - https://chatgpt.com/s/cx_6b1a4a8c0dcc8191be3194c36f12f957
+
+

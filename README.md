@@ -13,9 +13,9 @@
 python main.py <prefix> [--k (K)] [--hash (vanilla,bit)]
 ```
 
-- prefix: integer prefix of the test data file ( for example '7' reads 'KnapsackTestData/p07_c.txt', 'p07_w.txt', 'p07_v.txt' and '10' reads 'p10_*.txt').
-- --k: optional override for the number of hash table buckets used in Task 1c. The default is 'max(n, (n * W) // 10)'.
-- --hash: optional choice of hash function for Task 1c. 'vanilla' is the default ad uses 'h(i, j) = ((i - 1) * W + j) mod k'. 'bit' uses the bit hash from the project instructions.
+- prefix: integer prefix of the test data file, for example '7' reads 'KnapsackTestData/p07_c.txt', 'p07_w.txt', 'p07_v.txt' and '10' reads 'p10_*.txt'.
+- --k: optional override for the number of hash table buckets used in Task 1c. The default is max(n, (n * W) // 10).
+- --hash: optional choice of hash function for Task 1c. the simple hash 'vanilla' is the default and uses h(i, j) = ((i - 1) * W + j) mod k. 'bit' uses the bit hash from the project instructions.
 
 Examples:
 
